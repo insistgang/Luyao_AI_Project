@@ -35,6 +35,10 @@ def build(
         shutil.rmtree(output_dir)
     shutil.copytree(source_dir, output_dir)
     config = {"appUrl": resolved_url}
+    portrait = source_dir.parent / "assets/ui/luyao-avatar.png"
+    if portrait.is_file():
+        shutil.copyfile(portrait, output_dir / portrait.name)
+        config["avatar"] = "./" + portrait.name
     config_script = (
         "window.LUYAO_CONFIG = Object.freeze("
         + json.dumps(config, ensure_ascii=False)

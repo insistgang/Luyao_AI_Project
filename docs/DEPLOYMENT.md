@@ -8,6 +8,17 @@ GitHub Pages 只能发布静态文件，GitHub Actions runner 也不会常驻。
 
 Hugging Face 当前要求 Pro 才能在 `cpu-basic` 上运行 Gradio/Docker Space，所以本项目已停止使用 Hugging Face 自动部署。
 
+# 记忆示例与在线对话部署
+
+[公开首页](https://insistgang.top/Luyao_AI_Project/)包含三组预写对话。直接打开 `site/index.html` 就能预览。构建时会从 `assets/ui/` 复制公开角色肖像，无需复制配置文件、日志或本地记忆。
+
+```sh
+python scripts/build_pages.py --output .tmp/pages
+python -m http.server 8080 --directory .tmp/pages --bind 127.0.0.1
+```
+
+请使用专用输出目录，构建脚本会重建此目录。未设置 `LUYAO_APP_URL` 时只显示示例。设置后，点击「进入对话」或访问 `#live` 才加载远端界面。可使用[自己的 HTTPS 服务](ECS_DEPLOYMENT.md)或下述 Render 方案。服务端凭据不得写入静态站点。
+
 ## 首次部署 Render
 
 1. 登录 [Render Dashboard](https://dashboard.render.com/)，连接 GitHub 账号。
@@ -24,7 +35,7 @@ GitHub Secret 与 Render Secret 彼此独立，Render 无法读取之前配置�
 ## 接通 insistgang.top
 
 1. 打开 GitHub 仓库的 **Settings → Secrets and variables → Actions → Variables**。
-2. 新建仓库变量 `LUYAO_APP_URL`，值为第 6 步复制的完整 Render HTTPS 地址，不要带查询参数。
+2. 新建仓库变量 `LUYAO_APP_URL`，值为实际服务的完整 HTTPS 地址，不要带查询参数。
 3. 在 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。
 4. 打开 Actions，手动运行 **Deploy GitHub Pages**。
 
@@ -36,7 +47,7 @@ GitHub Secret 与 Render Secret 彼此独立，Render 无法读取之前配置�
 
 - 推送 `main` 后，GitHub Actions 先运行单元测试，再更新 Pages。
 - Render Blueprint 使用 `autoDeployTrigger: checksPass`，仓库检查通过后自动重新构建 Docker 服务。
-- `MINIMAX_API_KEY` 与访问密码只存在于 Render Secret 中，不会进入 Docker 镜像或 Pages 构建产物。
+- `MINIMAX_API_KEY` 与访问密码保留在服务端，不会进入 Docker 镜像或 Pages 构建产物。
 
 ## 免费实例限制
 

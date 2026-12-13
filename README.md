@@ -1,6 +1,16 @@
 # 路遥 Luyao AI
 
-基于 MiniMax 全栈 API 的情感陪伴 AI：`abab6.5s-chat` 负责 Persona 对话与记忆抽取，Speech 2.8/2.6 负责克隆音色和语音合成。
+[体验记忆示例](https://insistgang.top/Luyao_AI_Project/) · [进入在线对话](https://insistgang.top/Luyao_AI_Project/#live) · [本地启动](#首次体验与边界) · [部署指南](docs/DEPLOYMENT.md)
+
+路遥是一款带长期记忆和情绪语音的 AI 陪伴应用。试试「面试前夜」里的第二句话——“明天就到周四了，有点紧张。”切换「在示例中记住这件事」，比较路遥是否提起上次的自我介绍。
+
+[![路遥的记忆示例，展示咖啡偏好怎样影响下一次回复](docs/memory-preview.png)](https://insistgang.top/Luyao_AI_Project/)
+
+| 体验方式 | 可以做什么 | 数据去向 |
+| --- | --- | --- |
+| 记忆示例 | 切换三个情境，对比有无上下文的预写回复 | 可直接打开 `site/index.html`，无需密钥或远端请求 |
+| 在线对话 | 点击「进入对话」加载独立服务，可能需要授权 | 对话由远端处理，请勿输入敏感信息 |
+| 本地运行 | 调试角色、记忆检索、回复检查和语音合成 | 记忆库在本机，真实推理与语音请求发往 MiniMax |
 
 ## 首次体验与边界
 
@@ -70,11 +80,7 @@ python ui.py
 
 ## 公开部署
 
-动态服务使用 Render Docker Web Service，品牌入口使用 GitHub Pages：
-
-`https://insistgang.top/Luyao_AI_Project/`
-
-首次部署和 Secret 配置见 [部署指南](docs/DEPLOYMENT.md)。Render 免费实例空闲后会休眠，且本地 ChromaDB 不会跨重启持久化；它适合演示，不应视为生产环境。
+GitHub Pages 托管交互示例。配置 `LUYAO_APP_URL` 后可切换到远端 Gradio 服务。构建步骤见[部署指南](docs/DEPLOYMENT.md)，已有服务器也可参考 [ECS 部署](docs/ECS_DEPLOYMENT.md)。
 
 ## 从 123.mp4 准备并克隆音色
 
@@ -94,4 +100,4 @@ python test_minimax_all.py
 
 第一条命令不消耗 API 额度；第二条会实际调用 MiniMax，请在确认额度后手动运行。
 
-本地复验（2026-12-13）：Python 3.12 下 `python -m unittest discover -s tests -v` 共 93 项通过，`node --test tests/ui_interactions.test.cjs` 共 9 项通过；未调用付费云 API，未验证公开部署。
+前端交互测试使用 `node --test tests/*.test.cjs`。离线测试覆盖示例切换和配置检查，实际对话与音色质量需单独验证。

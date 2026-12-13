@@ -14,6 +14,19 @@ from space_launcher import (
 
 
 class PagesBuildTests(unittest.TestCase):
+    def test_public_artifact_includes_only_the_public_portrait_and_site(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output = Path(temp_dir) / "pages"
+            build(root / "site", output)
+            self.assertEqual(
+                {file.name for file in output.iterdir()},
+                {"index.html", "home.js", "home.css", "config.js",
+                 "luyao-avatar.png", ".nojekyll"},
+            )
+            self.assertEqual((output / "luyao-avatar.png").read_bytes(),
+                             (root / "assets/ui/luyao-avatar.png").read_bytes())
+
     def test_normalizes_render_url(self) -> None:
         self.assertEqual(
             app_url(" https://luyao-ai-project.onrender.com/ "),
