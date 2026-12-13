@@ -2,6 +2,23 @@
 
 基于 MiniMax 全栈 API 的情感陪伴 AI：`abab6.5s-chat` 负责 Persona 对话与记忆抽取，Speech 2.8/2.6 负责克隆音色和语音合成。
 
+## 首次体验与边界
+
+本项目展示 Persona → 记忆检索/抽取 → Guardrail → 情绪语音的模块化链路。网页对话和语音需要自己的 MiniMax 凭据；无凭据时仍可启动 API 并查看 `/health`（`degraded`）和 `/docs`，不会生成模拟模型答案。
+
+macOS / Linux 首次启动：
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+在另一终端激活同一环境并运行 `python ui.py`，打开 <http://127.0.0.1:7860>。要启用真实对话，执行 `cp local_settings.example.py local_settings.py`、填入凭据后重启后端。配置缺失不再阻止首次启动；云调用仍会明确提示配置不足。
+
+长期记忆保存在本地 `chroma_db/`；请只使用虚构演示数据。真实模型质量、语音克隆效果及部署在线状态需要单独验证，离线测试不能证明它们。
+
 ## 本地配置
 
 项目不要求通过环境变量配置 API Key。先复制公开模板：
@@ -76,3 +93,5 @@ python test_minimax_all.py
 ~~~
 
 第一条命令不消耗 API 额度；第二条会实际调用 MiniMax，请在确认额度后手动运行。
+
+本地复验（2026-12-13）：Python 3.12 下 `python -m unittest discover -s tests -v` 共 93 项通过，`node --test tests/ui_interactions.test.cjs` 共 9 项通过；未调用付费云 API，未验证公开部署。

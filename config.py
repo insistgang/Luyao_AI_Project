@@ -8,7 +8,22 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping, Sequence
 
-import local_settings
+try:
+    import local_settings
+except ModuleNotFoundError as exc:
+    if exc.name != "local_settings":
+        raise
+    # A fresh checkout can expose health/config without a private secret file.
+    from types import SimpleNamespace
+
+    local_settings = SimpleNamespace(
+        MINIMAX_API_KEY="",
+        MINIMAX_API_HOST="https://api.minimaxi.com",
+        MINIMAX_CHAT_MODEL="abab6.5s-chat",
+        MINIMAX_VOICE_ID="luyao_voice_v1",
+        MINIMAX_SPEECH_MODEL="speech-2.8-hd",
+        MINIMAX_WHISPER_MODEL="speech-2.6-hd",
+    )
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -246,7 +261,11 @@ def public_config(settings: AppSettings) -> Mapping[str, object]:
     return {
         "environment": settings.environment,
         "provider": "minimax",
-        "config_source": "local_settings.py",
+        "config_source": (
+            "local_settings.py"
+            if (PROJECT_ROOT / "local_settings.py").is_file()
+            else "unconfigured defaults"
+        ),
         "chat_model": settings.llm_model,
         "chat_api_base": settings.llm_base_url,
         "llm_configured": settings.llm_configured,

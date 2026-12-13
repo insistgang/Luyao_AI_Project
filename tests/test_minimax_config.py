@@ -1,9 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-import local_settings
-
-from config import AppSettings
+from config import AppSettings, local_settings
 
 
 class UnifiedMiniMaxConfigTests(unittest.TestCase):
